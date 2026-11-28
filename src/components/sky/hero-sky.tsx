@@ -23,6 +23,7 @@ import {
   skyAt,
 } from "@/lib/astro/sky";
 import { useClientNow } from "@/hooks/use-client-now";
+import { type Birth, birthFromFormData } from "@/lib/schemas";
 
 const SkyScene = dynamic(() => import("./sky-scene"), {
   ssr: false,
@@ -74,8 +75,6 @@ const fmtDate = (d: Date) =>
 
 const listJoin = (items: string[]) =>
   new Intl.ListFormat("en-GB", { type: "conjunction" }).format(items);
-
-type Birth = { date: Date; timeKnown: boolean };
 
 export function HeroSky({ intro }: { intro: ReactNode }) {
   const clientNow = useClientNow();
@@ -129,21 +128,13 @@ export function HeroSky({ intro }: { intro: ReactNode }) {
 
   function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    const data = new FormData(e.currentTarget);
-    const day = String(data.get("birth-date") ?? "");
-    const time = String(data.get("birth-time") ?? "");
-    if (!day) {
-      setError("Choose your birth date to move the sky.");
-      return;
-    }
-    const d = new Date(`${day}T${time || "12:00"}`);
-    const year = d.getFullYear();
-    if (Number.isNaN(d.getTime()) || year < 1800 || year > 2100) {
-      setError("Pick a date between 1800 and 2100.");
+    const parsed = birthFromFormData(new FormData(e.currentTarget));
+    if (!parsed.ok) {
+      setError(parsed.message);
       return;
     }
     setError(null);
-    setBirth({ date: d, timeKnown: Boolean(time) });
+    setBirth(parsed.data);
     setOffset(0);
     setPlaying(false);
   }
