@@ -10,6 +10,8 @@ const eslintConfig = defineConfig([
     // Default ignores of eslint-config-next:
     ".next/**",
     "out/**",
+    // Third-party agent skills (vendored demos, minified libraries)
+    ".claude/**",
     "build/**",
     "next-env.d.ts",
   ]),
